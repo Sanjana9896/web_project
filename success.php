@@ -1,10 +1,10 @@
 <?php
-$action = $_GET["action"] ?? "";
-$order_id = $_GET["order_id"] ?? "";
-$total_items = $_GET["total"] ?? "";
-$person = $_GET["person"] ?? "";
-$med_name = $_GET["name"] ?? "";
-$file_name = $_GET["file"] ?? "";
+$action = $_POST["action"] ?? "";
+$order_id = $_POST["order_id"] ?? "";
+$total_items = $_POST["total"] ?? "";
+$person = $_POST["person"] ?? "";
+$med_name = $_POST["name"] ?? "";
+$file_name = $_POST["file"] ?? "";
 
 $request_action = $_REQUEST["action"] ?? "";
 ?>
@@ -52,7 +52,7 @@ $request_action = $_REQUEST["action"] ?? "";
             </p>
             
             <br>
-            <a href="index.html" class="btn dark">Back to Dashboard</a>
+            <a href="process.php" class="btn dark">Back to Dashboard</a>
         </div>
     </div>
 </body>

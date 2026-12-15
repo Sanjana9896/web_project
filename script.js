@@ -218,13 +218,7 @@ function pending() {
 }
 
 function renderPendingRow(o) {
-  return '<tr><td class="mono">#MD-' + o.id + '</td><td>' + o.customer + '</td><td>' + o.items + ' items</td><td><b>' + money(o.total) + '</b></td><td><span class="pill paid">Paid</span></td><td><span class="pill pending">Pending</span></td><td>' +
-    '<form action="process.php" method="POST" style="margin:0;">' +
-      '<input type="hidden" name="form_action" value="start_packaging">' +
-      '<input type="hidden" name="order_id" value="' + o.id + '">' +
-      '<button type="submit" class="btn dark small">Start packaging</button>' +
-    '</form>' +
-  '</td></tr>';
+  return '<tr><td class="mono">#MD-' + o.id + '</td><td>' + o.customer + '</td><td>' + o.items + ' items</td><td><b>' + money(o.total) + '</b></td><td><span class="pill paid">Paid</span></td><td><span class="pill pending">Pending</span></td><td><button class="btn dark small" onclick="startOrder(\'' + o.id + '\')">Start packaging</button></td></tr>';
 }
 
 function processPage() {
@@ -258,20 +252,13 @@ function renderSteps() {
 
 function renderItemsPanel(o, its) {
   var rows = its.map(function(item, i) { return renderItemRow(o.id, item, i); }).join('');
-  
-  return card('<h2>Items to pack</h2>' +
-    '<form action="process.php" method="POST">' +
-      '<input type="hidden" name="form_action" value="process_order">' +
-      '<input type="hidden" name="order_id" value="' + o.id + '">' +
-      '<div class="items">' + rows + '</div>' +
-      '<button type="submit" class="btn summarybtn" style="margin-top:15px;">Mark as processing</button>' +
-    '</form>', 'panel');
+  return card('<h2>Items to pack</h2><div class="items">' + rows + '</div>', 'panel');
 }
 
 function renderItemRow(orderId, item, i) {
   var name = item[0], desc = item[1], qty = item[2], checked = item[3];
   return '<label class="item ' + (checked ? 'checked' : '') + '">' +
-    '<input type="checkbox" name="packed_items[]" value="' + name + '" ' + (checked ? 'checked' : '') + '>' +
+    '<input type="checkbox" ' + (checked ? 'checked' : '') + ' onchange="toggleItem(\'' + orderId + '\',' + i + ',this.checked)">' +
     '<span class="itemname"><strong>' + name + '</strong><small>' + desc + '</small></span>' +
     '<span class="qty">× ' + qty + '</span>' +
     '</label>';
@@ -281,12 +268,13 @@ function renderSummaryPanel(o) {
   var subtotal = money(o.total - 60);
   var fee      = money(60);
   var total    = money(o.total);
-  
+
   return card(
     '<h2>Order summary</h2>' +
     '<div class="summaryline"><span>Subtotal</span><b>' + subtotal + '</b></div>' +
     '<div class="summaryline"><span>Delivery fee</span><b>' + fee + '</b></div>' +
     '<div class="summaryline total"><span>Total paid</span><b>' + total + '</b></div>' +
+    '<button class="btn summarybtn" onclick="markProcessing(\'' + o.id + '\')">Mark as processing</button>' +
     '<button type="button" class="btn outline summarybtn" onclick="toast(\'Progress saved for order #MD-' + o.id + '\')">Save progress</button>',
     'panel'
   );
@@ -312,7 +300,7 @@ function renderHandoffCard(o, packedAges) {
   var age      = packedAges[o.id] || '12 min';
   var btnClass = o.notified ? 'done' : '';
   var btnLabel = o.notified ? 'Notified ✓' : 'Notify delivery';
-  
+
   return card(
     '<div class="truck">♧</div>' +
     '<div class="handoff-main">' +
@@ -320,14 +308,40 @@ function renderHandoffCard(o, packedAges) {
       '<small>Packed ' + age + ' ago · ' + o.address.split(',')[0] + ' · ' + money(o.total) + '</small>' +
     '</div>' +
     '<span class="pill ready">Packed</span>' +
-    '<form action="process.php" method="POST" style="margin:0;">' +
-      '<input type="hidden" name="form_action" value="notify_delivery">' +
-      '<input type="hidden" name="order_id" value="' + o.id + '">' +
-      '<input type="hidden" name="delivery_person" value="Rider">' +
-      '<button type="submit" class="btn small ' + btnClass + '">' + btnLabel + '</button>' +
-    '</form>',
+    '<button class="btn small ' + btnClass + '" onclick="notifyDelivery(\'' + o.id + '\')">' + btnLabel + '</button>',
     'handoff'
   );
+}
+
+function startOrder(id) {
+  var o = orders.find(function(x) { return x.id === id; });
+  if (o) o.status = 'Processing';
+  activeOrder = id;
+  toast('Packaging started for order #MD-' + id);
+  go('process', id);
+}
+
+function toggleItem(id, n, checked) {
+  itemsByOrder[id][n][3] = checked;
+  render();
+}
+
+function markProcessing(id) {
+  var o = orders.find(function(x) { return x.id === id; });
+  if (itemsByOrder[id].some(function(i) { return !i[3]; })) {
+    toast('Check every item before continuing');
+    return;
+  }
+  o.status = 'Ready';
+  toast('Order #MD-' + id + ' is ready for delivery');
+  go('delivery', id);
+}
+
+function notifyDelivery(id) {
+  var o = orders.find(function(x) { return x.id === id; });
+  o.notified = true;
+  toast('Delivery person notified for #MD-' + id);
+  render();
 }
 
 let timer;
