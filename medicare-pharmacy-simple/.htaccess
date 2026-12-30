@@ -1,0 +1,2 @@
+Options -Indexes
+SetEnv MEDICARE_DB_PORT 3307

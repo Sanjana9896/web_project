@@ -1,0 +1,9 @@
+Options -Indexes
+DirectoryIndex a_app.php
+RewriteEngine On
+RewriteRule ^app\.php$ a_app.php [L]
+RewriteRule ^app\.js$ a_app.js [L]
+RewriteRule ^styles\.css$ a_styles.css [L]
+RewriteRule ^rider\.php$ d_rider.php [L]
+RewriteRule ^rider-style\.css$ d_rider-style.css [L]
+RewriteRule ^delivery/app\.js$ delivery/d_app.js [L]

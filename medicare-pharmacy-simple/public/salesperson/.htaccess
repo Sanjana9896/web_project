@@ -1,0 +1,10 @@
+Options -Indexes
+DirectoryIndex s_index.php
+RewriteEngine On
+RewriteRule ^index\.php$ s_index.php [L]
+RewriteRule ^db\.php$ s_db.php [L]
+RewriteRule ^process\.php$ s_process.php [L]
+RewriteRule ^search\.php$ s_search.php [L]
+RewriteRule ^success\.php$ s_success.php [L]
+RewriteRule ^app\.js$ s_app.js [L]
+RewriteRule ^styles\.css$ s_styles.css [L]
